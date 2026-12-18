@@ -9,10 +9,37 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  rust:
     if: github.actor != 'dependabot[bot]'
-    name: Python ${{ matrix.python }}
+    name: Rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release
+      - name: Test
+        run: cargo test
+      - name: Clippy
+        run: cargo clippy --all-targets
+      - name: Smoke test
+        shell: bash
+        run: ./target/release/icems --help >/dev/null && ./target/release/icems --version
+
+  python-reference:
+    if: github.actor != 'dependabot[bot]'
+    name: Python reference ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: python
     strategy:
       fail-fast: false
       matrix:
@@ -27,9 +54,10 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
+          cache-dependency-path: python/pyproject.toml
       - name: Install
         run: python -m pip install --upgrade pip pytest && python -m pip install -e .
       - name: Compile
-        run: python -m compileall -q icems tests scripts
+        run: python -m compileall -q icems tests
       - name: Test
         run: python -m pytest -q && icems --help >/dev/null

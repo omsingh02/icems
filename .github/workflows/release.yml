@@ -9,27 +9,78 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  build:
     if: github.actor != 'dependabot[bot]'
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Test
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --release
+
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Package
+        shell: bash
+        run: |
+          NAME="icems-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p "dist/$NAME"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/icems.exe" "dist/$NAME/"
+          else
+            cp "target/${{ matrix.target }}/release/icems" "dist/$NAME/"
+          fi
+          cp LICENSE README.md "dist/$NAME/"
+          cd dist
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            7z a "$NAME.zip" "$NAME" >/dev/null
+          else
+            tar -czf "$NAME.tar.gz" "$NAME"
+          fi
+          rm -rf "$NAME"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: icems-${{ matrix.target }}
+          path: dist/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/download-artifact@v5
         with:
-          python-version: "3.13"
+          path: dist
+          merge-multiple: true
 
-      - name: Install tools and test
+      - name: Checksums
         run: |
-          python -m pip install --upgrade pip build pytest
-          python -m pip install -e .
-          python -m compileall -q icems tests scripts
-          python -m pytest -q
-
-      - name: Build distributions and checksums
-        run: |
-          python -m build
           cd dist
-          sha256sum *.whl *.tar.gz > SHA256SUMS
+          sha256sum * > SHA256SUMS
           cat SHA256SUMS
 
       - name: Prepare release notes
@@ -44,14 +95,12 @@ jobs:
           if [ ! -s notes.md ]; then
             echo "Release $TAG" > notes.md
           fi
-          printf '\n### Install\n\n```bash\npipx install https://github.com/omsingh02/icems/releases/download/%s/icems-%s-py3-none-any.whl\n```\n\nVerify downloaded files against `SHA256SUMS`.\n' "$TAG" "$VERSION" >> notes.md
+          printf '\n### Install\n\nDownload the archive for your platform, unpack it, and put `icems` on your `PATH`. Verify downloads against `SHA256SUMS`.\n\nOr build from source:\n\n```bash\ncargo install --git https://github.com/omsingh02/icems --tag %s\n```\n' "$TAG" >> notes.md
 
-      - name: Publish GitHub Release
-        if: github.ref_type == 'tag'
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            dist/*.whl dist/*.tar.gz dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/* \
             --title "icems $GITHUB_REF_NAME" \
             --notes-file notes.md

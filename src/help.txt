@@ -1,0 +1,43 @@
+Read-only CLI for the iCloudEMS student portal (v{proto}).
+
+Academics:
+  performance                  Attendance, dues, next classes/exams, results
+  attendance [DATE]            Bars + target gap, or day log (today/yesterday/YYYY-MM-DD)
+  timetable [DATE]             Weekly schedule (today/tomorrow/next/prev/YYYY-MM-DD)
+  lms [SUBJECT]                Courses, syllabus materials, and assignments
+  assignments                  Pending and submitted assignments
+  enrollment                   Current class, credit limit, and registered courses
+
+Exams & Grades:
+  results [FILTER | save]      Marks across semesters, or save report card PDF
+  seating                      Exam dates, rooms, and seat numbers
+  admit-card [save [EXAM]]     Published admit cards and PDF download
+  exam-form                    Open and current-year exam forms
+  exams                        Online exams
+
+Account, Fees & Services:
+  login <contact> [OTP]        Sign in with phone or email OTP
+  logout                       Remove saved session
+  profile                      Personal details, registration slip, and session
+  fees [RECEIPT_NO]            Dues, undertaking, paid receipts, NEFT, or receipt view
+  calendar                     Holidays, events, and academic schedule
+  notifications [ID]           Notifications and circulars (or read one by ID)
+  feedback                     Course feedback, exit survey, and surveys
+  mentorship                   Assigned proctor and meeting log
+  grievance                    Grievance tickets
+  requests                     Service and counselling requests
+  medical-leave                Medical leave eligibility and applications
+  placement                    Campus placement job drives
+  certificates                 Available and applied certificates
+  digilocker                   ABC / DigiLocker link status
+
+Options:
+  --json                       Print raw JSON response (any data command)
+  -V, --version                Print version and protocol level
+  -h, --help                   Show command help
+
+Env:
+  ICEMS_ACCOUNT                Named session account (default: default)
+  ICEMS_TARGET                 Attendance target percentage (default: 75)
+  ICEMS_APP_TOKEN              Override mobile client bearer token
+  NO_COLOR                     Disable ANSI colors
