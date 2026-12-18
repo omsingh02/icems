@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+
+## [0.1.0] - 2026-12-18
+
+### Added
+- Standard-library-only CLI (`icems`) for the iCloudEMS student portal (v3.2.8 protocol).
+- Auth and identity: `login` (interactive TTY OTP prompt or positional OTP), `logout`, `profile` (refreshes `personaldetails`, `student_data`, registration slip, and session expiry).
+- Academics and schedule: `performance`, `attendance` (sorted target bars, `PP`/`PR` safe-skip math, `CL`/`E` daily log), `timetable` (`today`/`tomorrow`/`next`/`prev`/`YYYY-MM-DD`, holiday/exam context on empty weeks), `lms`, `assignments`, `enrollment`.
+- Exams and PDFs: `results` (attended semesters merged across sittings, cold-start fallback when portal dropdowns return empty, `sem1`–`sem8` filtering, report card PDF download via `results save`), `seating`, `admit-card` (`save` PDF download), `exam-form`, `exams`.
+- Fees and services: `fees` (dues, undertaking, receipts across modules, NEFT claims, parsed HTML receipts), `calendar` (collapsed holiday/event spans), `notifications` (feed, circulars list, full circular reader), `feedback`, `mentorship`, `grievance`, `requests`, `medical-leave`, `placement`, `certificates`, `digilocker`.
+- Offline unit test suite, CI across Python 3.9 and 3.13, and HTML/Chromium brand asset generator.
+
+[0.1.0]: https://github.com/omsingh02/icems/releases/tag/v0.1.0
