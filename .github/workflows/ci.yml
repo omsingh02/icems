@@ -35,7 +35,7 @@ jobs:
 
   python-reference:
     if: github.actor != 'dependabot[bot]'
-    name: Python reference ${{ matrix.python }}
+    name: Python (deprecated) ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:

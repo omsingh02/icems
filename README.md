@@ -44,7 +44,7 @@
 
 > **Unofficial & read-only.** `icems` is an independent client targeting the iCloudEMS student portal (`com.icloudems.v2` v3.2.8), tested against Galgotias University (`GUSTUDENTAPP`). Mutating endpoints (QR attendance scanning, payments, form/feedback/grievance submissions, file uploads) are intentionally excluded.
 
-> **Rust rewrite notice:** The CLI at the repository root is now written in Rust. The original Python `0.1.0` package has moved to [`python/`](python/) as a reference (existing `pipx` installs stay on `0.1.0`; install the Rust CLI via Cargo below — prebuilt Rust release archives start with the next tagged release).
+> **Notice:** The CLI at the repository root is now Rust (`0.2.0+`). The original Python `0.1.0` implementation in [`python/`](python/) is **deprecated** — uninstall old `pipx` builds and install the Rust binary below.
 
 ## Install
 
@@ -149,7 +149,7 @@ cargo test
 cargo clippy --all-targets
 ```
 
-The original Python implementation is kept in [`python/`](python/) as a reference for behavior and output. It has its own tests (`cd python && python -m pytest -q`) and runs in CI.
+The deprecated Python `0.1.0` implementation is kept in [`python/`](python/) only as a behavior reference (`cd python && python -m pytest -q`).
 
 Regenerate PNG/SVG brand assets in `assets/` (requires Chromium via `CHROMIUM_PATH` or `/usr/bin/chromium`, and local Inter / JetBrains Mono fonts):
 

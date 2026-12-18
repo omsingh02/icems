@@ -4,11 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-18
 
 ### Changed
 - Rewrote the CLI in Rust: one native binary with the same 25 commands, the same output and `--json` shapes, and the same config directory and session file format.
-- Moved the Python implementation to `python/` as a reference; it keeps its own tests and CI job.
+- Deprecated the Python `0.1.0` implementation and moved it to `python/` as a reference.
 - Release workflow now builds binaries for Linux, macOS (Apple silicon and Intel), and Windows, and attaches them with `SHA256SUMS`.
 - Regenerated the CLI and social preview images to match the Rust build.
 - Fixed semicolon-optional legacy HTML entities (e.g. `&nbsp` in portal receipts) in the Rust HTML text extractor.
@@ -25,3 +25,4 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Offline unit test suite, CI across Python 3.9 and 3.13, and HTML/Chromium brand asset generator.
 
 [0.1.0]: https://github.com/omsingh02/icems/releases/tag/v0.1.0
+[0.2.0]: https://github.com/omsingh02/icems/releases/tag/v0.2.0

@@ -1,7 +1,6 @@
-# icems (Python reference implementation)
+# icems (Python — Deprecated)
 
-The original Python implementation of `icems`, kept as a reference for behavior and output.
-The maintained CLI is the Rust crate at the repository root; see the [main README](../README.md).
+> **Deprecated.** The Python implementation is deprecated and unmaintained. Kept solely as a historical behavior reference for `v0.1.0`. Use the Rust CLI at the [repository root](../README.md).
 
 ```bash
 cd python
