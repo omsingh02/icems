@@ -51,7 +51,7 @@ def html_shell(body: str, *, bg: str = INK) -> str:
     --green: {GREEN};
     --dim: {DIM};
     --sans: 'Inter Display', 'Inter', system-ui, -apple-system, sans-serif;
-    --mono: 'JetBrainsMono Nerd Font', ui-monospace, 'DejaVu Sans Mono', monospace;
+    --mono: 'JetBrainsMono Nerd Font', 'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
   }}
   * {{ margin: 0; padding: 0; box-sizing: border-box; }}
   html, body {{
@@ -133,7 +133,7 @@ def cli_preview_html() -> str:
       <div style="width:100%;height:100%;background:var(--ink);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
         <div style="height:36px;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
           <span class="mono" style="font-size:12px;color:var(--muted)">icems — interactive session</span>
-          <span class="mono" style="font-size:12px;color:var(--dim)">protocol v3.2.8 · stdlib</span>
+          <span class="mono" style="font-size:12px;color:var(--dim)">protocol v3.2.8 · rust</span>
         </div>
 
         <div class="mono" style="padding:16px 22px;border-bottom:1px solid var(--border);font-size:13px">
@@ -205,8 +205,8 @@ def social_preview_html() -> str:
       </div>
 
       <div class="mono" style="display:flex;gap:12px;font-size:14px;color:var(--muted)">
-        <span style="border:1px solid var(--border);border-radius:6px;padding:6px 12px">Python 3.9+</span>
-        <span style="border:1px solid var(--border);border-radius:6px;padding:6px 12px">Zero dependencies</span>
+        <span style="border:1px solid var(--border);border-radius:6px;padding:6px 12px">Rust</span>
+        <span style="border:1px solid var(--border);border-radius:6px;padding:6px 12px">Single binary</span>
         <span style="border:1px solid var(--border);border-radius:6px;padding:6px 12px">Read-only · MIT</span>
       </div>
     </div>"""

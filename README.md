@@ -7,14 +7,14 @@
 
 <p align="center">
   <b>Attendance math, timetables, marks, fee receipts, and admit cards from the terminal.</b><br />
-  Python 3.9+ standard library only. Read-only client.
+  One small Rust binary. Read-only client.
 </p>
 
 <p align="center">
   <a href="https://github.com/omsingh02/icems/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/omsingh02/icems/ci.yml?branch=main&label=CI&color=24292f" /></a>
   <a href="https://github.com/omsingh02/icems/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/omsingh02/icems?color=24292f" /></a>
-  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-24292f" />
-  <img alt="Dependencies: zero" src="https://img.shields.io/badge/dependencies-none-24292f" />
+  <img alt="Built with Rust" src="https://img.shields.io/badge/built%20with-rust-24292f" />
+  <img alt="Single binary" src="https://img.shields.io/badge/install-single%20binary-24292f" />
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-24292f" /></a>
 </p>
 
@@ -29,7 +29,7 @@
   <img src="assets/cli-preview.png" alt="icems terminal preview showing attendance target bars, merged semester results, and fee receipts" width="880" />
 </p>
 
-`icems` talks directly to the iCloudEMS mobile REST and PHP backends (`v3.2.8` protocol) using only the Python standard library. Useful defaults run out of the box with no configuration flags to remember.
+`icems` talks directly to the iCloudEMS mobile REST and PHP backends (`v3.2.8` protocol) from a single native binary. Useful defaults run out of the box with no configuration flags to remember.
 
 ## Why icems
 
@@ -40,16 +40,20 @@
 | Split exam results | Regular and debarred/re-sit sittings sit apart | Merges all attended semesters and sittings into one aligned table |
 | Timetables & exams | Weekly grid shows blank on exam weeks | Explains blank weeks from exam seating and campus holidays |
 | Fees & documents | Multi-screen taps and broken HTML views | Single fee ledger, parsed HTML receipts, and offline `%PDF` exports |
-| Dependencies | Expo + React Native APK | Zero third-party packages; runs anywhere Python 3.9+ is installed |
+| Footprint | Expo + React Native APK | One native binary; no Python, Node, or other runtime to install |
 
 > **Unofficial & read-only.** `icems` is an independent client targeting the iCloudEMS student portal (`com.icloudems.v2` v3.2.8), tested against Galgotias University (`GUSTUDENTAPP`). Mutating endpoints (QR attendance scanning, payments, form/feedback/grievance submissions, file uploads) are intentionally excluded.
 
+> **Rust rewrite notice:** The CLI at the repository root is now written in Rust. The original Python `0.1.0` package has moved to [`python/`](python/) as a reference (existing `pipx` installs stay on `0.1.0`; install the Rust CLI via Cargo below — prebuilt Rust release archives start with the next tagged release).
+
 ## Install
 
-Requires Python 3.9+.
+**Prebuilt binary.** Each [GitHub Release](https://github.com/omsingh02/icems/releases/latest) attaches archives for Linux (x86_64), macOS (Apple silicon and Intel), and Windows (x86_64), plus `SHA256SUMS`. Unpack the archive and put `icems` on your `PATH`.
+
+**From source.** Requires a recent stable [Rust toolchain](https://rustup.rs).
 
 ```bash
-pipx install git+https://github.com/omsingh02/icems.git
+cargo install --git https://github.com/omsingh02/icems
 ```
 
 Or from a local clone:
@@ -57,12 +61,12 @@ Or from a local clone:
 ```bash
 git clone https://github.com/omsingh02/icems.git
 cd icems
-pipx install -e .
+cargo install --path .
 ```
 
 ## Auth
 
-`icems` needs the mobile client bearer token in `~/.config/icems/app_token` or `ICEMS_APP_TOKEN`. Active sessions are stored at `~/.config/icems/session.json` (`0600`).
+`icems` needs the mobile client bearer token in `~/.config/icems/app_token` or `ICEMS_APP_TOKEN`. Active sessions are stored at `~/.config/icems/session.json` (`0600` on Unix). `XDG_CONFIG_HOME` is respected; on Windows the base is `%USERPROFILE%\.config`.
 
 ```bash
 icems login student@example.com      # sends OTP and prompts interactively
@@ -81,7 +85,7 @@ icems results                        # all attended semesters in one aligned mat
 icems results sem1                   # filter to Semester I
 icems results save                   # download published official report card PDFs
 icems admit-card save                # download published admit card PDF
-icems fees <receipt_no>                # inspect an itemized fee receipt
+icems fees <receipt_no>              # inspect an itemized fee receipt
 icems notifications <id>             # read full circular body and attachment URL
 icems lms COA                        # match subject by code, name, or acronym
 ```
@@ -134,18 +138,20 @@ Pass `--json` to any data command to emit raw API responses.
 
 ## Privacy
 
-- **Domain-locked HTTP client:** `icems/http.py` rejects any target host outside `api.icloudems.com` and `*.icloudems.com`.
-- **Least privilege locally:** session JSON files are written with `0600` permissions under `$XDG_CONFIG_HOME/icems`. No passwords are kept; only server-issued JWTs and cached portal lookups are persisted.
+- **Domain-locked HTTP client:** `src/http.rs` rejects any target host outside `api.icloudems.com` and `*.icloudems.com`, and does not follow redirects.
+- **Least privilege locally:** session JSON files are created with `0600` permissions under `$XDG_CONFIG_HOME/icems` on Unix. No passwords are kept; only server-issued JWTs and cached portal lookups are persisted.
 - **No telemetry:** zero analytics, crash reporting, or background daemons.
 
 ## Development
 
 ```bash
-python -m compileall -q icems tests scripts
-python -m pytest -q
+cargo test
+cargo clippy --all-targets
 ```
 
-Regenerate PNG/SVG brand assets in `assets/` (requires `/usr/bin/chromium` and local Inter / JetBrainsMono fonts):
+The original Python implementation is kept in [`python/`](python/) as a reference for behavior and output. It has its own tests (`cd python && python -m pytest -q`) and runs in CI.
+
+Regenerate PNG/SVG brand assets in `assets/` (requires Chromium via `CHROMIUM_PATH` or `/usr/bin/chromium`, and local Inter / JetBrains Mono fonts):
 
 ```bash
 python3 scripts/brand_assets.py

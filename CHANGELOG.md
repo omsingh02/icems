@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+- Rewrote the CLI in Rust: one native binary with the same 25 commands, the same output and `--json` shapes, and the same config directory and session file format.
+- Moved the Python implementation to `python/` as a reference; it keeps its own tests and CI job.
+- Release workflow now builds binaries for Linux, macOS (Apple silicon and Intel), and Windows, and attaches them with `SHA256SUMS`.
+- Regenerated the CLI and social preview images to match the Rust build.
+- Fixed semicolon-optional legacy HTML entities (e.g. `&nbsp` in portal receipts) in the Rust HTML text extractor.
+- Cached the LMS class/course catalog in `session.json` (`12 h` TTL) to avoid repeating slow `getClasses`/`getClassesLists` round-trips on `lms` and `assignments`.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added
